@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uma Pergunta Importante</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --rose: #c0666a;
+      --rose-light: #e8a0a3;
+      --rose-dark: #8a3e41;
+      --cream: #fdf6f0;
+      --gold: #c9a96e;
+      --gold-light: #f0ddb0;
+      --text-dark: #3a2a2e;
+      --text-mid: #7a5a5e;
+    }
+
+    html, body { height: 100%; width: 100%; overflow: hidden; }
+
+    body {
+      background-color: var(--cream);
+      font-family: 'Lato', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* ── Petals ── */
+    .petals-bg { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+
+    .petal {
+      position: absolute;
+      top: -60px;
+      background: var(--rose-light);
+      border-radius: 50% 0 50% 0;
+      opacity: 0;
+      animation: fall linear infinite;
+    }
+    .petal:nth-child(odd) { background: var(--gold-light); border-radius: 0 50% 0 50%; }
+
+    @keyframes fall {
+      0%   { opacity: 0; transform: translateY(-60px) rotate(0deg); }
+      10%  { opacity: 0.7; }
+      90%  { opacity: 0.5; }
+      100% { opacity: 0; transform: translateY(110vh) rotate(360deg); }
+    }
+
+    /* ── Card ── */
+    .card {
+      position: relative;
+      z-index: 1;
+      background: #fff;
+      border-radius: 24px;
+      padding: 52px 44px 44px;
+      max-width: 480px;
+      width: 90%;
+      box-shadow:
+        0 4px 6px rgba(192,102,106,0.07),
+        0 20px 60px rgba(192,102,106,0.18),
+        0 0 0 1px rgba(201,169,110,0.25);
+      text-align: center;
+      animation: cardIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(40px) scale(0.96); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .ring-icon {
+      font-size: 3.2rem;
+      display: block;
+      margin-bottom: 8px;
+      animation: bounce 2.4s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-8px); }
+    }
+
+    .eyebrow {
+      font-weight: 300;
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.7rem, 5vw, 2.3rem);
+      color: var(--text-dark);
+      line-height: 1.25;
+      margin-bottom: 10px;
+    }
+
+    h1 em { color: var(--rose); font-style: italic; }
+
+    .subtitle {
+      font-size: 0.88rem;
+      color: var(--text-mid);
+      font-weight: 300;
+      line-height: 1.6;
+      margin-bottom: 38px;
+    }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
+      margin: 28px 0;
+    }
+
+    /* ── Buttons ── */
+    .options { display: flex; flex-direction: column; gap: 14px; }
+
+    .option-btn {
+      width: 100%;
+      padding: 16px 22px;
+      border-radius: 14px;
+      border: 2px solid transparent;
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.18s, box-shadow 0.18s;
+      outline: none;
+    }
+
+    .btn-a {
+      background: linear-gradient(135deg, var(--rose) 0%, var(--rose-dark) 100%);
+      color: #fff;
+      box-shadow: 0 4px 18px rgba(192,102,106,0.35);
+    }
+    .btn-a:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 8px 28px rgba(192,102,106,0.45); }
+    .btn-a:active { transform: scale(0.98); }
+
+    .btn-b { background: #f4f4f4; color: #999; border-color: #e0e0e0; transition: none; cursor: not-allowed; }
+
+    .btn-c {
+      background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 100%);
+      color: var(--text-dark);
+      box-shadow: 0 4px 18px rgba(201,169,110,0.35);
+    }
+    .btn-c:hover { transform: translateY(-3px) scale(1.02); }
+
+    .option-label {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-family: 'Lato', sans-serif;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      opacity: 0.7;
+      margin-right: 8px;
+    }
+
+    /* Placeholder que mantém o espaço no layout quando o botão estiver flutuando */
+    #btn-b-wrapper { width: 100%; height: 56px; }
+    #btn-b-wrapper.empty { pointer-events: none; }
+
+    /* Botão B: no carregamento fica no fluxo normal.
+       O JS muda para position:fixed na primeira interação. */
+    #btn-b { position: relative; z-index: 50; width: 100%; }
+    #btn-b.floating { position: fixed; }
+
+    /* ── Overlay ── */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 60px 24px 80px;
+      background: radial-gradient(ellipse at center, #fff6f7 0%, #fce8ea 100%);
+      animation: fadeIn 0.6s ease both;
+    }
+    .overlay.visible { display: flex; }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .hearts-burst { font-size: 3rem; animation: heartPop 0.6s cubic-bezier(0.22,1,0.36,1) both; }
+
+    @keyframes heartPop {
+      from { transform: scale(0); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+
+    .overlay h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 8vw, 3.5rem);
+      color: var(--rose-dark);
+      margin: 16px 0 10px;
+      text-align: center;
+    }
+
+    .overlay-desc {
+      font-size: 1.05rem;
+      color: var(--text-mid);
+      font-weight: 300;
+      text-align: center;
+      max-width: 320px;
+      line-height: 1.7;
+    }
+
+    /* ── Seção do vídeo ── */
+    .video-section {
+      width: 100%;
+      max-width: 560px;
+      margin-top: 36px;
+      animation: fadeUp 0.8s 0.4s cubic-bezier(0.22,1,0.36,1) both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .video-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--rose-light), transparent);
+      margin-bottom: 20px;
+    }
+
+    .video-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    #proposal-video {
+      width: 100%;
+      border-radius: 18px;
+      box-shadow: 0 8px 40px rgba(192,102,106,0.28);
+      display: block;
+      background: #111;
+    }
+
+    /* Confetti */
+    #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 99; }
+
+    @media (max-width: 420px) {
+      .card { padding: 36px 24px 32px; }
+      .overlay { padding: 40px 16px 60px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="petals-bg" id="petals"></div>
+
+<!-- ── Card principal ── -->
+<div class="card">
+  <span class="ring-icon">💍</span>
+  <p class="eyebrow">Uma pergunta muito especial</p>
+  <h1>Você quer se<br/><em>casar comigo?</em></h1>
+  <p class="subtitle">Pense bem antes de responder.<br/>A primeira opção é a melhor de todas. 😉</p>
+
+  <div class="divider"></div>
+
+  <div class="options">
+    <button class="option-btn btn-a" onclick="handleYes()">
+      <span class="option-label">A</span> Sim, com todo meu coração! 💕
+    </button>
+
+    <div id="btn-b-wrapper">
+      <button class="option-btn btn-b" id="btn-b">
+        <span class="option-label">B</span> Não...
+      </button>
+    </div>
+
+    <button class="option-btn btn-c" onclick="handleC()">
+      <span class="option-label">C</span> Clica no A por favor... 🥲
+    </button>
+  </div>
+</div>
+
+<!-- ── Tela exibida ao aceitar ── -->
+<div class="overlay" id="overlay">
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="hearts-burst">💕</div>
+  <h2>O sim VEIOOOO 🎉</h2>
+  <p class="overlay-desc">A vida é mais bonita ao seu lado.<br/>Eu te quero pra sempre meu amor ❤️</p>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       SEU VÍDEO AQUI
+       ───────────────────────────────────────────────────────────────
+       Quando o vídeo estiver pronto, substitua o  src=""  abaixo
+       pelo nome do seu arquivo.
+
+       Exemplo:  src="pedido.mp4"
+
+       O arquivo de vídeo deve ficar na MESMA PASTA que este HTML.
+       Formatos recomendados: .mp4  (mais compatível)
+
+       Opcional: adicione  autoplay  para o vídeo começar sozinho
+       assim que a tela de "Sim" aparecer.
+       ═══════════════════════════════════════════════════════════════ -->
+  <div class="video-section">
+    <div class="video-divider"></div>
+    <p class="video-label">Agora uma mensagem muito bonita hihi</p>
+
+    <video
+      id="proposal-video"
+      src="Vídeo/vídeo atualizado.mp4"
+      controls
+      playsinline
+    ></video>
+  </div>
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+
+</div>
+
+<script>
+  /* ── Pétalas caindo ── */
+  const petalContainer = document.getElementById('petals');
+  for (let i = 0; i < 22; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.style.left   = Math.random() * 100 + 'vw';
+    p.style.animationDuration = (6 + Math.random() * 8) + 's';
+    p.style.animationDelay    = (Math.random() * 10) + 's';
+    p.style.width  = (10 + Math.random() * 10) + 'px';
+    p.style.height = (14 + Math.random() * 14) + 'px';
+    petalContainer.appendChild(p);
+  }
+
+  /* ── Botão B — foge pela tela toda ── */
+  const btnB    = document.getElementById('btn-b');
+  const wrapper = document.getElementById('btn-b-wrapper');
+
+  // O botão fica no fluxo normal ao carregar.
+  // Na primeira interação o botão é "solto" como fixed sobre a tela inteira.
+  let btnBFloating = false;
+
+  function releaseBtnB() {
+    if (btnBFloating) return;
+    btnBFloating = true;
+    const rect = btnB.getBoundingClientRect();
+    btnB.style.width = rect.width  + 'px';
+    btnB.style.left  = rect.left   + 'px';
+    btnB.style.top   = rect.top    + 'px';
+    btnB.classList.add('floating');
+    document.body.appendChild(btnB);
+    wrapper.classList.add('empty');
+  }
+
+  function moveButtonB() {
+    releaseBtnB();
+    const btnW   = btnB.offsetWidth;
+    const btnH   = btnB.offsetHeight;
+    const margin = 12;
+    const maxX   = window.innerWidth  - btnW  - margin;
+    const maxY   = window.innerHeight - btnH  - margin;
+    const curX   = parseFloat(btnB.style.left) || 0;
+    const curY   = parseFloat(btnB.style.top)  || 0;
+
+    let newX, newY, tries = 0;
+    do {
+      newX = margin + Math.random() * maxX;
+      newY = margin + Math.random() * maxY;
+      tries++;
+    } while (tries < 20 && Math.abs(newX - curX) < btnW * 1.5 && Math.abs(newY - curY) < btnH * 1.5);
+
+    btnB.style.transition = 'left 0.2s cubic-bezier(0.22,1,0.36,1), top 0.2s cubic-bezier(0.22,1,0.36,1)';
+    btnB.style.left = newX + 'px';
+    btnB.style.top  = newY + 'px';
+  }
+
+  btnB.addEventListener('mouseenter', moveButtonB);
+  btnB.addEventListener('mousemove',  moveButtonB);
+  btnB.addEventListener('touchstart', (e) => { e.preventDefault(); moveButtonB(); }, { passive: false });
+  btnB.addEventListener('click',      (e) => { e.preventDefault(); moveButtonB(); });
+  btnB.addEventListener('focus',      moveButtonB);
+  window.addEventListener('resize',   () => { if (btnBFloating) btnB.style.width = wrapper.getBoundingClientRect().width + 'px'; });
+
+  /* ── Opção A: Aceitar ── */
+  function handleYes() {
+    document.getElementById('overlay').classList.add('visible');
+    launchConfetti();
+  }
+
+  /* ── Opção C ── */
+  function handleC() {
+    const btnA = document.querySelector('.btn-a');
+    let count = 0;
+    const shake = setInterval(() => {
+      btnA.style.transform = count % 2 === 0 ? 'scale(1.06)' : 'scale(1.0)';
+      if (++count > 6) { clearInterval(shake); btnA.style.transform = ''; }
+    }, 100);
+  }
+
+  /* ── Confetti ── */
+  function launchConfetti() {
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx    = canvas.getContext('2d');
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const colors = ['#c0666a','#e8a0a3','#c9a96e','#f0ddb0','#e07080','#fff'];
+    const particles = Array.from({ length: 140 }, () => ({
+      x: Math.random() * canvas.width,
+      y: -20,
+      r: 4 + Math.random() * 7,
+      d: 2 + Math.random() * 4,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      tiltAngle: 0,
+      tiltSpeed: 0.05 + Math.random() * 0.1,
+    }));
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        p.tiltAngle += p.tiltSpeed;
+        p.y += p.d;
+        p.x += Math.sin(p.tiltAngle) * 1.5;
+        const tilt = Math.sin(p.tiltAngle) * 12;
+        if (p.y > canvas.height) { p.y = -10; p.x = Math.random() * canvas.width; }
+        ctx.beginPath();
+        ctx.lineWidth   = p.r;
+        ctx.strokeStyle = p.color;
+        ctx.moveTo(p.x + tilt + p.r / 2, p.y);
+        ctx.lineTo(p.x + tilt, p.y + tilt + p.r / 2);
+        ctx.stroke();
+      });
+      requestAnimationFrame(draw);
+    }
+    draw();
+  }
+</script>
+</body>
+</html>
